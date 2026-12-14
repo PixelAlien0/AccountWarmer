@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AccountWarm // Creator Workspace</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles/tokens.css" />
+  <link rel="stylesheet" href="styles/layout.css" />
+  <link rel="stylesheet" href="styles/components.css" />
+  <link rel="stylesheet" href="styles/workspace.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">AW</div>
+        <div>
+          <div class="brand-title">AccountWarm</div>
+          <div class="brand-sub">Creator workspace</div>
+        </div>
+      </div>
+
+      <nav class="nav-list" id="navList" aria-label="Primary Navigation"></nav>
+
+      <div class="sidebar-footer">
+        <div class="sse-status" id="sseStatus">
+          <span class="dot dot-offline"></span>
+          <span>CONNECTING...</span>
+        </div>
+        <div class="running-pill" id="runningSummary">0 BROWSERS OPEN</div>
+      </div>
+    </aside>
+
+    <div class="main-column">
+      <div class="workspace-bar">
+        <button id="toggleSidebar" type="button" class="btn btn-ghost" title="Toggle sidebar" aria-label="Toggle sidebar" aria-controls="navList"></button>
+        <span id="breadcrumb"></span>
+        <button id="jobStatus" type="button" class="btn btn-ghost" aria-live="polite"></button>
+        <button id="openSearch" type="button" class="btn btn-secondary">Search</button>
+      </div>
+      <main class="content-area">
+        <section id="tab-overview" class="tab-panel"></section>
+        <section id="tab-settings" class="tab-panel">
+          <header class="page-header"><div><div class="page-kicker">System</div><h1>Settings</h1></div></header>
+          <div class="panel-block preferences">
+            <h2>Workspace preferences</h2>
+            <p>Saved in this browser on this device.</p>
+            <label class="field">Display name<input id="displayName" class="input" maxlength="40" placeholder="Optional" /></label>
+            <label class="field">Theme<select class="input" id="theme"><option value="light">Light</option><option value="dark">Dark</option></select></label>
+            <label class="field">Density<select class="input" id="density"><option value="comfortable">Comfortable</option><option value="compact">Compact</option></select></label>
+            <label><input type="checkbox" id="rememberTab" /> Reopen the last workspace on launch</label>
+            <h2>Keyboard shortcuts</h2>
+            <p>Ctrl + K opens search. Right-click an account, clip or source for actions.</p>
+            <p>In the editor, use Space to play or pause, arrows to seek, I and O to set trim points, and Ctrl + Z or Ctrl + Shift + Z to undo or redo.</p>
+          </div>
+        </section>
+        <!-- ACCOUNTS TAB -->
+        <section id="tab-accounts" class="tab-panel">
+          <header class="page-header">
+            <div>
+              <div class="page-kicker">01 // ACCOUNT REGISTRY</div>
+              <h1>Account Management</h1>
+              <p class="subtitle">Isolated Chromium profiles with dedicated proxies &amp; persistent sessions</p>
+            </div>
+          </header>
+
+          <div class="accounts-layout">
+            <aside class="sub-panel">
+              <div class="kpi-grid" id="kpiGrid"></div>
+              <div class="portfolio-box">
+                <div class="portfolio-header">
+                  <span>Portfolios</span>
+                  <button class="btn btn-sm btn-primary" id="btnNewPortfolio" type="button">+ New</button>
+                </div>
+                <ul class="portfolio-list" id="portfolioList"></ul>
+              </div>
+            </aside>
+
+            <div class="table-workspace">
+              <div class="toolbar">
+                <div class="search-wrap">
+                  <input
+                    type="search"
+                    id="accountSearch"
+                    class="input"
+                    placeholder="Filter username, email, proxy, keywords..."
+                  />
+                </div>
+                <div class="toolbar-actions" id="accountsToolbarActions"></div>
+              </div>
+
+              <div class="panel-flush">
+                <div class="table-scroll">
+                  <table class="data-table">
+                    <thead id="accountsTableHead"></thead>
+                    <tbody id="accountsTableBody">
+                      <tr>
+                        <td colspan="12" class="empty-cell">LOADING ACCOUNTS...</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- PROXIES TAB -->
+        <section id="tab-proxies" class="tab-panel">
+          <header class="page-header">
+            <div>
+              <div class="page-kicker">02 // NETWORK ROUTING</div>
+              <h1>Proxy Management</h1>
+              <p class="subtitle">Import dedicated HTTP/SOCKS5 proxies and verify TCP reachability before launching</p>
+            </div>
+          </header>
+
+          <div class="proxies-grid">
+            <div class="panel-block">
+              <h2>Bulk Import Proxies</h2>
+              <p class="help-text">
+                Paste one proxy per line. Supported formats:
+                <code>host:port:user:pass</code>, <code>host:port</code>, <code>http://user:pass@host:port</code>, <code>socks5://user:pass@host:port</code>.
+              </p>
+              <textarea
+                id="proxyBulkInput"
+                class="textarea mono"
+                rows="7"
+                placeholder="192.0.2.1:8080:user:pass&#10;socks5://user:pass@192.0.2.2:1080"
+              ></textarea>
+              <div class="card-actions">
+                <button class="btn btn-primary" id="btnAddProxies" type="button">+ Add Proxies</button>
+              </div>
+            </div>
+
+            <div class="panel-flush">
+              <div class="panel-head-row">
+                <h2>Saved Proxies (<span id="proxyCount">0</span>)</h2>
+              </div>
+              <div class="table-scroll">
+                <table class="data-table">
+                  <thead id="proxiesTableHead"></thead>
+                  <tbody id="proxiesTableBody">
+                    <tr>
+                      <td colspan="6" class="empty-cell">NO PROXIES SAVED.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- WARMER TAB -->
+        <section id="tab-warmer" class="tab-panel">
+          <header class="page-header">
+            <div>
+              <div class="page-kicker">03 // AUTOMATION ENGINE</div>
+              <h1>Account Warmer</h1>
+              <p class="subtitle">Human-paced TikTok FYP &amp; niche warming scheduler</p>
+            </div>
+            <div class="toolbar-actions">
+              <button class="btn btn-accent" id="btnWarmAllEligible" type="button">Warm All Eligible</button>
+              <button class="btn btn-danger" id="btnStopAllWarmers" type="button">Stop All</button>
+            </div>
+          </header>
+
+          <div class="captcha-banner hidden" id="warmerCaptchaBanner"></div>
+
+          <div class="warmer-grid">
+            <div class="panel-block">
+              <h2>Warmer Settings</h2>
+              <p class="help-text">Conservative limits help avoid rate flags and keep sessions natural.</p>
+              <form id="warmerConfigForm" class="warmer-form-grid"></form>
+            </div>
+
+            <div class="warmer-runner-col">
+              <div class="panel-flush">
+                <div class="panel-head-row">
+                  <h2>Active Sessions (<span id="warmerActiveCount">0</span>)</h2>
+                </div>
+                <div class="table-scroll">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>Username</th>
+                        <th>Phase</th>
+                        <th>Videos</th>
+                        <th>Likes / Saves</th>
+                        <th>Remaining</th>
+                        <th class="col-actions">Action</th>
+                      </tr>
+                    </thead>
+                    <tbody id="warmerActiveBody">
+                      <tr>
+                        <td colspan="6" class="empty-cell">NO ACTIVE WARMING SESSIONS.</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div class="panel-flush">
+                <div class="panel-head-row">
+                  <h2>Queued Sessions (<span id="warmerQueueCount">0</span>)</h2>
+                </div>
+                <div class="table-scroll">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th class="col-num">#</th>
+                        <th>Username</th>
+                        <th class="col-actions">Action</th>
+                      </tr>
+                    </thead>
+                    <tbody id="warmerQueueBody">
+                      <tr>
+                        <td colspan="3" class="empty-cell">QUEUE IS EMPTY.</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- CLIPS QUEUE TAB -->
+        <section id="tab-clips" class="tab-panel">
+          <header class="page-header">
+            <div>
+              <div class="page-kicker">04 // CONTENT PIPELINE</div>
+              <h1 id="studioTitle">Clips Queue</h1>
+              <p class="subtitle" id="studioHint">Find highlights, review the cuts and route finished clips to your accounts.</p>
+            </div>
+            <div class="toolbar-actions">
+              <button class="btn btn-secondary" id="btnSyncClips" type="button">Scan clips/</button>
+            </div>
+          </header>
+
+          <div id="importDock"></div>
+          <details id="sourceLibrary" class="panel-block" open>
+            <summary>Source library <span id="sourceCount" class="count-chip">0</span></summary>
+            <div class="input-row library-tools">
+              <input type="search" id="sourceSearch" aria-label="Search library" placeholder="Search titles, filenames or portfolios" class="input" />
+              <button id="addLocal" type="button" class="btn btn-secondary">Import local video</button>
+              <input type="file" id="localFile" accept=".mp4,.mov,.mkv,.webm,.m4v" hidden />
+            </div>
+            <p class="drop-hint">Drop a video here to import it into the selected portfolio.</p>
+            <div id="libraryMessage" role="status" class="help-text"></div>
+            <div id="sourceRows"></div>
+          </details>
+          <div class="clips-workspace">
+            <!-- Left Panel: Semi-Automated Clipper -->
+            <div class="panel-block">
+              <h2>01 // Local clipper</h2>
+
+              <div class="cap-strip" id="clipCapabilities"></div>
+
+              <form id="clipForm" class="clip-form-stack">
+                <div id="importTools" class="clip-form-stack">
+                <label class="field"><span>YouTube URL</span>
+                  <input id="youtubeUrl" class="input" type="text" inputmode="url" placeholder="https://www.youtube.com/watch?v=..." />
+                </label>
+                <div class="input-row">
+                  <button id="inspectYoutube" type="button" class="btn btn-secondary">Check video</button>
+                  <select id="youtubeQuality" class="input" aria-label="Maximum video quality"></select>
+                  <button id="importYoutube" type="button" class="btn btn-sage">Import</button>
+                </div>
+                <div id="youtubeStatus" class="clip-source-meta" role="status"></div>
+                <label class="field">
+                  <span>Target Portfolio</span>
+                  <select id="clipTargetPortfolio" class="input"></select>
+                </label>
+                </div>
+                <label class="field">
+                  <span>Source Video (input/)</span>
+                  <div class="input-row">
+                    <select id="clipSourceFile" class="input" required></select>
+                    <button class="btn btn-sm btn-secondary" id="btnRefreshInputs" type="button">Refresh</button>
+                  </div>
+                  <div class="clip-source-meta" id="clipSourceMeta">Select a source video from input/.</div>
+                </label>
+                <label class="field">
+                  <span>Highlight mode</span>
+                  <select id="clipHighlightMode" class="input"></select>
+                </label>
+                <div class="input-row hidden" id="analysisControls">
+                  <input class="input" type="search" aria-label="Search transcript" placeholder="Keyword or phrase (optional)" id="clipKeyword" />
+                  <button class="btn btn-sage" type="button" id="btnAnalyze"></button>
+                </div>
+                <label class="field">
+                  <span>Segments (start - end | optional caption)</span>
+                  <textarea
+                    id="clipSegments"
+                    class="textarea mono"
+                    rows="4"
+                    required
+                    placeholder="00:15 - 00:45 | Hook clip #podcast&#10;01:20 - 01:55 | Key takeaway"
+                  ></textarea>
+                </label>
+
+                <label class="field">
+                  <span>Framing Mode</span>
+                  <select id="clipFraming" class="input"></select>
+                </label>
+
+                <label class="field">
+                  <span>Burned captions</span>
+                  <select id="clipCaptionPreset" class="input"></select>
+                </label>
+                <label class="field" id="srtField">
+                  <span>SRT override (optional)</span>
+                  <textarea id="clipSrtInput" class="textarea mono" rows="2"
+                    placeholder="Paste SRT or use a matching .srt in input/"></textarea>
+                </label>
+                <label class="field">
+                  <span>Default hashtags</span>
+                  <input class="input" id="clipHashtags" placeholder="#podcast #highlights" />
+                </label>
+                <label class="field">
+                  <span>Assign to Account (optional)</span>
+                  <select id="clipTargetAccount" class="input">
+                    <option value="">-- Unassigned --</option>
+                  </select>
+                </label>
+
+                <label class="checkbox-field">
+                  <input type="checkbox" id="clipNormalizeAudio" checked />
+                  <span>Normalize audio (-14 LUFS)</span>
+                </label>
+                <label class="checkbox-field">
+                  <input type="checkbox" id="clipTightenSilence" />
+                  <span>Tighten long pauses</span>
+                </label>
+
+                <div class="clip-render-status hidden" id="clipRenderStatus"></div>
+
+                <div class="card-actions">
+                  <button type="submit" class="btn btn-accent" id="btnRenderClips">Render Clips</button>
+                </div>
+              </form>
+            </div>
+
+            <!-- Right Panel: Queue Table -->
+            <div id="panelResize" role="separator" tabindex="0" aria-label="Resize editor panels" aria-orientation="vertical"></div>
+            <div class="clips-queue-col">
+              <section class="panel-block review-panel hidden" id="reviewPanel">
+                <div class="input-row"><h2>Review cut</h2>
+                  <button id="undoCut" class="btn btn-sm btn-secondary" type="button" disabled>Undo</button>
+                  <button id="redoCut" class="btn btn-sm btn-secondary" type="button" disabled>Redo</button>
+                </div>
+                <p class="help-text">Space plays or pauses. I sets the start and O sets the end. Arrow keys seek one second.</p>
+                <div class="review-grid">
+                  <div class="review-tools">
+                    <video id="sourcePreview" controls playsinline preload="auto"></video>
+                    <div class="trim-row"><span>IN</span><input id="trimStart" type="range" min="0" max="30" step="0.01" value="0" aria-label="Trim start" /></div>
+                    <div class="trim-row"><span>OUT</span><input id="trimEnd" type="range" min="0" max="30" step="0.01" value="30" aria-label="Trim end" /></div>
+                <div class="input-row">
+                  <label class="field"><span>Start (seconds)</span><input id="reviewStart" type="number" class="input" min="0" step="0.001" value="0" /></label>
+                  <label class="field"><span>End (seconds)</span><input id="reviewEnd" type="number" class="input" min="0" step="0.001" value="30" /></label>
+                </div>
+                <div class="input-row review-buttons">
+                  <button id="setReviewStart" type="button" class="btn btn-sm btn-secondary">Set start</button>
+                  <button id="setReviewEnd" type="button" class="btn btn-sm btn-secondary">Set end</button>
+                  <button id="previewRange" type="button" class="btn btn-sm btn-secondary">Play range</button>
+                  <button id="addRange" type="button" class="btn btn-sm btn-primary">Add range</button>
+                  <button id="updateRange" type="button" class="btn btn-sm btn-sage" disabled>Update range</button>
+                </div>
+
+
+                    <div id="reviewHint" class="help-text" role="status"></div>
+                  </div>
+                  <div class="vertical-review">
+                    <canvas id="framingPreview" width="360" height="640"></canvas>
+                    <div id="captionPreview" aria-hidden="true"></div>
+                  </div>
+                </div>
+              </section>
+              <section class="panel-block highlight-panel">
+                <h2>02 // Suggested highlights</h2>
+                <p class="help-text" id="analysisMessage" role="status"></p>
+                <div id="clipSuggestions"></div>
+                <details class="hidden" id="clipTranscript">
+                  <summary>Full transcript</summary>
+                  <p class="help-text">Select a word to seek and adjust its timing in seconds.</p>
+                  <div id="wordTiming" class="input-row hidden">
+                    <strong id="selectedWord"></strong>
+                    <label class="field">Start<input type="number" step="0.01" min="0" class="input" id="wordStart" /></label>
+                    <label class="field">End<input type="number" step="0.01" min="0" class="input" id="wordEnd" /></label>
+                  </div>
+                  <button id="saveTranscript" type="button" class="btn btn-sm btn-primary">Save transcript edits</button>
+                  <span id="editCount" role="status"></span>
+                  <div id="transcriptPages" class="input-row hidden">
+                    <button id="prevWords" type="button" class="btn btn-sm btn-secondary">Previous</button>
+                    <span id="wordPage" class="mono"></span>
+                    <button id="nextWords" type="button" class="btn btn-sm btn-secondary">Next</button>
+                  </div>
+                  <div id="transcriptLines"></div>
+                </details>
+              </section>
+              <div class="panel-head-row">
+                <div class="clips-summary-bar">
+                  <h2>03 // Clips Queue (<span id="clipsTotalCount">0</span>)</h2>
+                  <span class="stamp stamp-queued">QUEUED: <span id="clipsQueuedCount">0</span></span>
+                  <span class="stamp stamp-ready">POSTED: <span id="clipsPostedCount">0</span></span>
+                </div>
+                <div class="input-row">
+                  <select id="clipStatusFilter" class="input">
+                    <option value="all">All Statuses</option>
+                    <option value="queued">Queued Only</option>
+                    <option value="posted">Posted Only</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="panel-head-row routing-row">
+                <span id="routingHint"></span>
+                <button class="btn btn-secondary btn-sm" id="btnAutoAssign" type="button" disabled></button>
+              </div>
+              <div class="panel-flush">
+                <div class="table-scroll">
+                  <table class="data-table">
+                    <thead id="clipsTableHead"></thead>
+                    <tbody id="clipsTableBody">
+                      <tr>
+                        <td colspan="7" class="empty-cell">NO CLIPS IN QUEUE.</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <section class="log-drawer" id="logDrawer">
+        <div class="log-drawer-header" id="logDrawerToggle">
+          <div class="log-title">
+            <span>Activity Logs</span>
+            <span class="log-count" id="logCount">0</span>
+          </div>
+          <button class="btn btn-sm btn-ghost" type="button" id="btnToggleLogs">Collapse</button>
+        </div>
+        <div class="log-drawer-body" id="logList"></div>
+      </section>
+    </div>
+  </div>
+
+  <dialog id="quickSearch" aria-label="Search workspace">
+    <div class="input-row"><input id="quickQuery" class="input" type="search" aria-label="Search workspace" placeholder="Search pages, accounts, portfolios, sources and clips" />
+    <button type="button" id="closeSearch" class="btn btn-secondary">Esc</button></div>
+    <div id="quickResults"></div>
+  </dialog>
+  <div id="rowActions" hidden></div>
+  <!-- Add / Edit Account Modal -->
+  <div class="modal-backdrop hidden" id="accountModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="accountModalTitle">
+      <div class="modal-header">
+        <h2 id="accountModalTitle">Add Account</h2>
+        <button class="btn-icon" id="btnCloseAccountModal" type="button" aria-label="Close">×</button>
+      </div>
+      <form id="accountForm" class="modal-body">
+        <input type="hidden" id="accId" />
+        <div class="form-grid">
+          <label class="field">
+            <span>Username *</span>
+            <input type="text" id="accUsername" class="input" required placeholder="e.g. cliphub.daily" />
+          </label>
+          <label class="field">
+            <span>Full Name</span>
+            <input type="text" id="accFullName" class="input" placeholder="Display name" />
+          </label>
+          <label class="field">
+            <span>Google Email</span>
+            <input type="email" id="accEmail" class="input" placeholder="account@gmail.com" />
+          </label>
+          <label class="field">
+            <span>Password</span>
+            <div class="password-input-wrap">
+              <input type="password" id="accPassword" class="input" placeholder="Optional local reference" />
+              <button type="button" class="btn btn-sm btn-ghost" id="btnToggleModalPassword">Show</button>
+            </div>
+          </label>
+          <label class="field">
+            <span>Platform</span>
+            <select id="accPlatform" class="input"></select>
+          </label>
+          <label class="field">
+            <span>Portfolio / Niche</span>
+            <select id="accPortfolio" class="input"></select>
+          </label>
+          <label class="field field-full">
+            <span>Status</span>
+            <select id="accStatus" class="input"></select>
+          </label>
+          <label class="field field-full">
+            <span>Saved Proxy (quick-fill)</span>
+            <select id="accSavedProxy" class="input">
+              <option value="">-- Select from saved proxies --</option>
+            </select>
+          </label>
+          <label class="field field-full">
+            <span>Proxy (custom or selected)</span>
+            <input type="text" id="accProxy" class="input mono" placeholder="host:port:user:pass or http://user:pass@host:port (blank for direct)" />
+          </label>
+          <label class="field field-full">
+            <span>Niche Keywords (comma-separated)</span>
+            <input type="text" id="accKeywords" class="input" placeholder="podcast clips, motivation, business" />
+          </label>
+          <label class="field field-full">
+            <span>Notes</span>
+            <textarea id="accNotes" class="textarea" rows="2" placeholder="Account notes..."></textarea>
+          </label>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" id="btnCancelAccountModal">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="btnSaveAccount">Save Account</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add / Edit Portfolio Modal -->
+  <div class="modal-backdrop hidden" id="portfolioModal">
+    <div class="modal modal-sm" role="dialog" aria-modal="true" aria-labelledby="portfolioModalTitle">
+      <div class="modal-header">
+        <h2 id="portfolioModalTitle">New Portfolio</h2>
+        <button class="btn-icon" id="btnClosePortfolioModal" type="button" aria-label="Close">×</button>
+      </div>
+      <form id="portfolioForm" class="modal-body">
+        <label class="field">
+          <span>Portfolio Name *</span>
+          <input type="text" id="portName" class="input" required placeholder="e.g. Podcast-Clips" />
+        </label>
+        <label class="field">
+          <span>Default Niche Keywords (comma-separated)</span>
+          <input type="text" id="portKeywords" class="input" placeholder="podcast, clips, interview" />
+        </label>
+        <div class="form-grid">
+          <label class="field"><span>Highlight mode</span><select id="portHighlightMode" class="input"></select></label>
+          <label class="field"><span>Burned captions</span><select id="portCaptionPreset" class="input"></select></label>
+        </div>
+        <label class="field"><span>Framing</span><select id="portFraming" class="input"></select></label>
+        <label class="field"><span>Default hashtags</span><input id="portHashtags" class="input" placeholder="#podcast #highlights" /></label>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" id="btnCancelPortfolioModal">Cancel</button>
+          <button type="submit" id="btnSavePortfolio" class="btn btn-primary">Create Portfolio</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Clip Preview Modal -->
+  <div class="modal-backdrop hidden" id="clipPreviewModal">
+    <div class="modal post-modal" role="dialog" aria-modal="true" aria-labelledby="clipPreviewTitle">
+      <div class="modal-header">
+        <h2 id="clipPreviewTitle">Clip Preview</h2>
+        <button class="btn-icon" id="btnCloseClipPreview" type="button" aria-label="Close">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="post-grid">
+          <div>
+            <div class="clip-video-wrap"><video id="clipPreviewVideo" preload="auto" controls playsinline></video></div>
+            <div class="input-row post-actions">
+              <button type="button" class="btn btn-secondary" id="chooseCover">Use current frame</button>
+              <a class="btn btn-ghost" download id="downloadClip">Download clip</a>
+            </div>
+          </div>
+          <div class="clip-form-stack">
+            <div id="postAccount" class="clip-source-meta"></div>
+            <div class="input-row">
+              <label class="field">Planned time (local)<input type="datetime-local" id="postPlan" class="input" /></label>
+              <label class="field">Revenue (USD)<input type="number" id="postRevenue" min="0" max="999999999" step="0.01" class="input" placeholder="Optional" /></label>
+            </div>
+            <div class="help-text">For your calendar and records only. Publish manually.</div>
+            <label class="field">Post title<input id="postTitle" maxlength="160" class="input" /></label>
+            <label class="field">Post caption<textarea id="clipPreviewCaption" class="textarea" rows="4"></textarea></label>
+            <label class="field">Hashtags<input id="postHashtags" class="input" placeholder="#topic" /></label>
+            <div class="cover-grid">
+              <canvas id="coverImage" width="1080" height="1920" aria-label="Cover preview" hidden></canvas>
+              <div class="clip-form-stack">
+                <label class="field">Cover headline<input class="input" id="coverHeadline" maxlength="90" placeholder="Optional" /></label>
+                <div class="help-text" id="coverStatus" role="status">Pause the clip and choose a frame for the cover.</div>
+                <button class="btn btn-secondary" id="downloadCover" type="button" disabled>Download JPG</button>
+                <button class="btn btn-ghost" id="removeCover" type="button" hidden>Remove cover</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" id="copyPost" type="button">Copy post</button>
+          <button class="btn btn-primary" id="savePost" type="button">Save post</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+  <script src="app.js" type="module"></script>
+</body>
+</html>

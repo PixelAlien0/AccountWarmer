@@ -1,0 +1,16 @@
+{
+  "name": "account-warm",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "install-browser": "playwright install chromium",
+    "test": "node --test tests/*.test.js",
+    "test:e2e": "node tests/clips.e2e.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "playwright": "^1.50.0"
+  }
+}

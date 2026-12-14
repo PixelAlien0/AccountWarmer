@@ -1,0 +1,31 @@
+:root {
+  --paper: #F4F1EA;
+  --surface: #FAF8F3;
+  --surface-recessed: #EAE5DA;
+  --surface-hover: #EFECE3;
+
+  --ink: #1B1A18;
+  --ink-secondary: #4D4942;
+  --ink-muted: #7A746A;
+
+  --hairline: #CFC8BA;
+  --hairline-strong: #1B1A18;
+
+  --accent: #B84A27;
+  --accent-hover: #973B1E;
+  --accent-soft: #F3E3DC;
+
+  --sage: #3B5B46;
+  --sage-soft: #E3ECE6;
+
+  --ochre: #96641D;
+  --ochre-soft: #F3E9D4;
+
+  --danger: #9F2B23;
+  --danger-soft: #F4DFDD;
+
+  --font-sans: "Space Grotesk", "Inter", -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+  --font-mono: "IBM Plex Mono", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --radius: 0px;
+}
